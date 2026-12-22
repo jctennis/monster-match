@@ -46,10 +46,15 @@ const FIRST = {
   12: { goal: 'key', intro: 1 }, 13: { goal: 'collect', shape: 'pumpkin' }, 14: { goal: 'slime', intro: 1 },
 };
 const CYCLE = [
-  { goal: 'glass', shape: 'skull', double: 6, extra: 10 }, { goal: 'key', shape: 'tomb', chains: 4 }, { goal: 'slime', shape: 'portal' },
+  { goal: 'glass', shape: 'skull', double: 6, extra: 10 }, { goal: 'key', shape: 'tomb', chains: 4 }, { goal: 'slime', shape: 'portal', slimeOff: 2 },
   { goal: 'collect', chains: 8 }, { goal: 'glass', shape: 'ghost', chains: 5 }, { goal: 'collect', shape: 'coffin' },
   { goal: 'glass', double: 12, chains: 3, types: 6, extra: -6 }, { goal: 'slime', shape: 'coffin' }, { goal: 'key', shape: 'portal', keys: 2, types: 5, extra: -6 },
 ];
+// Fine-tuning from simulated play, so difficulty climbs smoothly: extra moves per level,
+// or a boss's health. Level designs repeat every 45 levels after 45 (bosses every 40), so the table covers 5-89.
+let TUNE = { 5: 290, 6: 0, 7: -8, 8: -2, 9: 5, 10: 175, 11: 7, 12: 20, 13: 8, 14: 0, 15: 215, 16: 2, 17: 20, 18: 17, 19: 2, 20: 123, 21: 0, 22: 0, 23: 0, 24: -2, 25: 144, 26: 11, 27: 0, 28: 16, 29: 19, 30: 116, 31: 3, 32: -3, 33: -2, 34: -5, 35: 146, 36: 0, 37: 0, 38: -3, 39: 14, 40: 190, 41: 5, 42: 7, 43: -7, 44: -4, 45: 188, 46: -4, 47: -12, 48: 0, 49: -5, 50: 132, 51: 4, 52: 0, 53: 7, 54: -7, 55: 179, 56: -5, 57: -10, 58: -12, 59: -3, 60: 145, 61: -4, 62: -3, 63: 0, 64: 0, 65: 168, 66: -12, 67: -6, 68: -10, 69: -9, 70: 128, 71: -4, 72: -11, 73: 1, 74: 1, 75: 164, 76: 0, 77: -12, 78: -3, 79: -12, 80: 201, 81: -12, 82: -3, 83: -10, 84: 0, 85: 205, 86: 0, 87: 0, 88: -10, 89: -7 };
+const bossRound = n => Math.min(Math.floor((n / 5 - 1) / BOSSES.length), 4);
+const tuneKey = n => n <= 89 ? n : n % 5 === 0 ? n - 40 * Math.ceil((n - 89) / 40) : 45 + (n - 45) % 45;
 function levelConfig(n) {
   const c = { w: 8, h: 9, types: n <= 2 ? 4 : n <= 5 ? 5 : n <= 9 ? 6 : 7, moves: 0, double: 0, chains: 0, goal: 'glass', shape: null, boss: null, hp: 0, collect: [], keys: 0, slime: 0, intro: '' };
   if (n < 5) { c.w = c.h = n + 4; c.moves = [20, 25, 35, 40][n - 1]; if (n === 1) c.intro = INTRO.start; return c; }
@@ -73,10 +78,12 @@ function levelConfig(n) {
     if (c.goal === 'glass') c.moves = Math.round(cells * 0.7 + c.double * 0.4 + c.chains * 0.5 - deep * 0.1 + (c.shape ? 9 : 4));
     if (c.goal === 'collect') { const a = n % c.types, b = (a + 3) % c.types, q = (c.shape ? 23 : 20) + Math.floor(deep / 5); c.collect = [[a, q], [b, q]]; c.moves = 30 + (c.chains >> 1); }
     if (c.goal === 'key') { c.keys = spec.keys || (n < 20 ? 2 : 3); c.moves = 16 + c.keys * 7 + c.chains + (c.shape === 'portal' ? 5 : 0); }
-    if (c.goal === 'slime') { c.slime = 6 + Math.floor(deep / 8); c.moves = 28 + Math.floor(deep / 5); }
+    if (c.goal === 'slime') { c.slime = 6 + Math.floor(deep / 8) - (spec.slimeOff || 0); c.moves = 28 + Math.floor(deep / 5); }
   }
   if (spec && spec.types) c.types = spec.types;
   if (spec && spec.extra) c.moves += spec.extra;   // hand-tuned: these level types tested hardest
+  const tune = TUNE[tuneKey(n)];
+  if (tune !== undefined) { if (c.boss) c.hp = tune + (bossRound(n) - bossRound(tuneKey(n))) * 15; else c.moves = Math.max(10, c.moves + tune); }
   if (c.shape) c.h = SHAPES[c.shape].length;
   return c;
 }
