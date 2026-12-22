@@ -2,6 +2,21 @@
 
 A match-3 puzzle game set in Frankenstein's lab. Swap monsters, break the glass, and take on a boss every five levels.
 
+<p align="center">
+  <img src="screenshots/2-gameplay.jpg" width="24%" alt="A Bomb going off on a glass level">
+  <img src="screenshots/3-boss-card.jpg" width="24%" alt="The Spider Queen boss introduction">
+  <img src="screenshots/4-boss-fight.jpg" width="24%" alt="The Spider Queen webbing monsters">
+  <img src="screenshots/5-slime.jpg" width="24%" alt="A slime level">
+</p>
+<p align="center">
+  <img src="screenshots/1-start.jpg" width="24%" alt="Start screen">
+  <img src="screenshots/6-how-to-play.jpg" width="24%" alt="How to play guide">
+  <img src="screenshots/7-level-cleared.jpg" width="24%" alt="Level cleared with three stars">
+</p>
+<p align="center">
+  <img src="screenshots/8-tv.jpg" width="98%" alt="The Grand Phantom fight on a TV">
+</p>
+
 It's a plain web page with no build step and no outside services: open `index.html` in a browser to play.
 
 ## Features
