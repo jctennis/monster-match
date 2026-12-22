@@ -29,11 +29,12 @@ It's a plain web page with no build step and no outside services: open `index.ht
 - Saved progress, 1–3 stars per level, and a How to play guide
 - Touch, mouse, keyboard and TV remote controls
 - Seasonal looks (snow in December, bats in October)
+- Four music tracks that rotate between levels, with its own boss-fight theme. Three of them are made with the small synthesizer in `tools/music` (run `python3 songs.py`; needs numpy, scipy and ffmpeg)
 
 ## Play it
 
 - **In a browser:** open `index.html`, or host the folder on any web server (GitHub Pages works).
-- **On Android:** [download MonsterMatch.apk](https://github.com/jctennis/monster-match/raw/main/download/MonsterMatch.apk) (version 1.4) and open it to install. Your phone may first ask you to allow installs from your browser or Files app. It runs offline and works on Android TV too.
+- **On Android:** [download MonsterMatch.apk](https://github.com/jctennis/monster-match/raw/main/download/MonsterMatch.apk) (version 1.5) and open it to install. Your phone may first ask you to allow installs from your browser or Files app. It runs offline and works on Android TV too.
 
 ## Building the Android app
 

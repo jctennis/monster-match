@@ -118,7 +118,7 @@ const face = type => `img/${type === KEY ? 'key' : type === 0 && season === 'win
 const bossFace = b => `img/${b.img}-boss${b.img === 'zombie' && season === 'winter' ? '-xmas' : ''}.webp`;
 
 /* ---------- sound ---------- */
-const music = new Audio('audio/bg-music.mp3'); music.loop = true; music.volume = 0.5; music.preload = 'none';
+const music = new Audio(); music.loop = true; music.volume = 0.5; music.preload = 'none';
 let actx = null; const clips = {};
 function loadSounds() {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -140,7 +140,18 @@ function sfx(n, rate = 1) {
 // Inside the Android app the music is loaded whole, so it can loop without a web server.
 const IN_APP = location.hostname === 'appassets.androidplatform.net';
 let asleep = false;
-if (IN_APP) fetch('audio/bg-music.mp3').then(r => r.blob()).then(b => { music.src = URL.createObjectURL(b); syncMusic(); }).catch(() => {});
+// Regular levels take turns with these tracks; boss fights get their own.
+const TRACKS = ['bg-music', 'graveyard-shuffle', 'theremin-twist'], BOSS_TRACK = 'boss-battle';
+let track = '', blobs = {};
+function setTrack(name) {
+  if (name === track) return;            // a retry keeps the same song going
+  track = name;
+  const go = url => { if (track !== name) return; music.src = url; music.currentTime = 0; syncMusic(); };
+  if (!IN_APP) return go(`audio/${name}.mp3`);
+  if (blobs[name]) return go(blobs[name]);
+  fetch(`audio/${name}.mp3`).then(r => r.blob()).then(b => { blobs[name] = URL.createObjectURL(b); go(blobs[name]); }).catch(() => {});
+}
+const trackFor = n => n % 5 === 0 && n >= 5 ? BOSS_TRACK : TRACKS[(n - 1 - Math.floor(n / 5)) % TRACKS.length];
 function syncMusic() {
   if (save.music && started && !pausedNow && !document.hidden && (IN_APP ? !asleep : document.hasFocus())) music.play().catch(() => {}); else music.pause();
 }
@@ -255,7 +266,7 @@ function dealTypes(cells) {   // new types with no ready-made match and at least
 
 /* ---------- starting a level ---------- */
 function startLevel(n) {
-  gen++; waiting = []; closeCard = null; $('intro').hidden = true; pausedNow = false; syncMusic(); pausedNow = false; stopFx();
+  gen++; waiting = []; closeCard = null; $('intro').hidden = true; pausedNow = false; setTrack(trackFor(n)); syncMusic(); pausedNow = false; stopFx();
   level = n; cfg = levelConfig(n); W = cfg.w; H = cfg.h;
   save.level = n; save.unlocked = Math.max(save.unlocked, n); store();
   score = 0; moves = cfg.moves; bossHp = cfg.hp; sinceAttack = 0; over = skipping = false; selected = -1;
