@@ -266,7 +266,7 @@ function dealTypes(cells) {   // new types with no ready-made match and at least
 
 /* ---------- starting a level ---------- */
 function startLevel(n) {
-  gen++; waiting = []; closeCard = null; $('intro').hidden = true; pausedNow = false; setTrack(trackFor(n)); syncMusic(); pausedNow = false; stopFx();
+  gen++; waiting = []; closeCard = null; if (cfg) note(''); $('intro').hidden = true; pausedNow = false; setTrack(trackFor(n)); syncMusic(); pausedNow = false; stopFx();
   level = n; cfg = levelConfig(n); W = cfg.w; H = cfg.h;
   save.level = n; save.unlocked = Math.max(save.unlocked, n); store();
   score = 0; moves = cfg.moves; bossHp = cfg.hp; sinceAttack = 0; over = skipping = false; selected = -1;
@@ -706,6 +706,7 @@ let toastTimer = 0;
 function toast(html, ms) {
   let t = $('toast'); if (t) t.remove(); if (!timeScale) return;
   t = document.createElement('div'); t.id = 'toast'; t.innerHTML = html; $('machine').appendChild(t);
+  t.addEventListener('pointerdown', ev => { ev.stopPropagation(); t.remove(); });
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), ms);
 }
 function banner(text) {
@@ -725,15 +726,23 @@ function pay(k) {
 function boostUpdate() {
   $('wallet').textContent = `★ ${wallet()}`;
   for (const k in COST) { const b = $('b-' + k); b.querySelector('small').textContent = price(k); b.classList.toggle('poor', !canUse(k)); b.classList.toggle('armed', armed === k); }
+  if (!noteTimer) note(armed ? ARMED[armed] : '');
+}
+// Booster instructions go in the bar above the board, never over the monsters.
+const ARMED = { hammer: '🔨 Tap a monster to smash it', shuffle: 'Tap Shuffle again to use it', moves: 'Tap +5 again to add moves' };
+let noteTimer = 0;
+function note(text, ms) {
+  const n = $('goal-note'); n.textContent = text; n.hidden = !text;
+  clearTimeout(noteTimer); noteTimer = 0;
+  if (ms) noteTimer = setTimeout(() => { noteTimer = 0; note(armed ? ARMED[armed] : ''); }, ms);
 }
 function disarm() { if (armed) { armed = ''; if (cfg) boostUpdate(); } }
 function useBooster(k) {       // first tap explains it, second tap uses it, so stars aren't spent by accident
   if (busy || over || pausedNow) return;
   select(-1); clearHint();
-  if (!canUse(k)) { armHint(); return toast(`<b>Not enough stars</b>This costs ${COST[k]}★. Replay levels for 3 stars to earn more.`, 2000); }
+  if (!canUse(k)) { armHint(); return note(`Needs ${COST[k]}★. Win levels with 3 stars to earn more`, 2600); }
   if (armed !== k) {
-    armed = k; boostUpdate(); armHint();
-    return toast({ hammer: '<b>Hammer</b>Now tap a monster to smash it.', shuffle: '<b>Shuffle</b>Tap again to mix up the board.', moves: '<b>+5 moves</b>Tap again to add them.' }[k], 1700);
+    armed = k; note(''); boostUpdate(); armHint(); return;
   }
   if (k === 'hammer') { disarm(); return armHint(); }
   if (!pay(k)) return; disarm();

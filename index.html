@@ -53,6 +53,7 @@ body{
   position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;white-space:nowrap}
 #goal-fill{position:absolute;inset:0;transform-origin:left;background:linear-gradient(#59d66388,#1f7a3488);transition:transform .35s}
 #goal.boss #goal-fill{background:linear-gradient(#ff4d7a,#8c1236)}
+#goal-note{position:absolute!important;inset:0;display:flex;align-items:center;justify-content:center;padding:0 6px;white-space:normal;text-align:center;line-height:1.1;font-size:13px;color:#1a1200;text-shadow:none!important;background:#ffd53d;animation:pop .2s}
 #goal span{position:relative;text-shadow:0 1px 3px #000,0 0 3px #000}
 .icon{flex:none;width:40px;height:40px;margin:0 4px 5px 0;padding:8px;border-radius:10px;border:1px solid #4CAF50;background:rgba(6,4,14,.78);cursor:pointer}
 .icon svg{display:block;width:100%;height:100%;fill:none;stroke:#c9f7df;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -119,8 +120,8 @@ body{
 #cursor{position:absolute;left:0;top:0;width:var(--s);height:var(--s);border:3px solid #ffeb3b;border-radius:16%;box-shadow:0 0 12px #ffeb3b;pointer-events:none;transition:transform .08s}
 #cursor.held{border-color:#fff;box-shadow:0 0 18px #fff}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
-#toast{position:absolute;left:50%;top:50%;translate:-50% -50%;width:88%;padding:14px;text-align:center;font-size:18px;line-height:1.35;color:#fff;z-index:9;
-  background:rgba(4,10,20,.93);border:2px solid #00e5ff;border-radius:14px;box-shadow:0 0 25px #00e5ff99;pointer-events:none;animation:pop .22s}
+#toast{cursor:pointer;position:absolute;left:50%;top:50%;translate:-50% -50%;width:88%;padding:14px;text-align:center;font-size:18px;line-height:1.35;color:#fff;z-index:9;
+  background:rgba(4,10,20,.93);border:2px solid #00e5ff;border-radius:14px;box-shadow:0 0 25px #00e5ff99;animation:pop .22s}
 #toast b{display:block;color:#7df3ff;font-size:22px}
 .combo{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:34px;color:#ffeb3b;-webkit-text-stroke:1px #6b3500;text-shadow:0 0 14px #ff8c00,0 3px 0 #6b3500;pointer-events:none;z-index:8;animation:rise .9s forwards}
 @keyframes rise{0%{transform:scale(.4);opacity:0}20%{transform:scale(1.15);opacity:1}70%{opacity:1}100%{transform:translateY(-50px);opacity:0}}
@@ -196,7 +197,7 @@ textarea{width:100%;padding:8px;font:14px 'Courier New',monospace;color:#fff;bac
   <div id="play"><div id="machine">
     <div id="bar">
       <div class="coil" id="coil-l"><i></i><u></u><s></s></div>
-      <div id="goal"><div id="goal-fill"></div><span id="goal-text"></span></div>
+      <div id="goal"><div id="goal-fill"></div><span id="goal-text"></span><span id="goal-note" hidden></span></div>
       <button class="icon" id="mute" aria-label="Mute"></button>
       <button class="icon" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
       <div class="coil" id="coil-r"><i></i><u></u><s></s></div>
@@ -263,6 +264,6 @@ textarea{width:100%;padding:8px;font:14px 'Courier New',monospace;color:#fff;bac
   <div class="pair"><button class="btn" id="end-again">Play again</button><button class="btn" id="end-levels">Levels</button></div>
 </div></div>
 
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>
