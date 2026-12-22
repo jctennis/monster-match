@@ -1,0 +1,13 @@
+# Never commit the signing key or its password
+*.jks
+*.keystore
+*.p12
+pass*.txt
+# Build output
+android/build/
+*.apk
+*.aab
+# Local backups
+_original-backup/
+_backup-*/
+Thumbs.db

@@ -1,0 +1,31 @@
+# Monster Match
+
+A match-3 puzzle game set in Frankenstein's lab. Swap monsters, break the glass, and take on a boss every five levels.
+
+It's a plain web page with no build step and no outside services: open `index.html` in a browser to play.
+
+## Features
+
+- Zappers, Bombs and combos, plus a chain reaction for big moves
+- Boosters (hammer, shuffle, +5 moves) bought with stars
+- Goals beyond glass: monster hunts, keys to drop and spreading slime
+- Shaped boards, chained and webbed monsters, double glass
+- Eight bosses, each with its own attack
+- Saved progress, 1–3 stars per level, and a How to play guide
+- Touch, mouse, keyboard and TV remote controls
+- Seasonal looks (snow in December, bats in October)
+
+## Play it
+
+- **In a browser:** open `index.html`, or host the folder on any web server (GitHub Pages works).
+- **On Android:** install the APK from the Releases page. It runs offline and works on Android TV too.
+
+## Building the Android app
+
+The `android` folder wraps the game in a small WebView app. It needs JDK 17 or later, plus Android build-tools 35 and platform 35.
+
+```bash
+SDK=/path/to/android-sdk WWW=/path/to/this/repo KEY=/path/to/your.jks PASS=yourpassword android/build.sh
+```
+
+Updates must be signed with the same key as the version people already have, or Android won't install them over it. Keep your key out of this repository.
