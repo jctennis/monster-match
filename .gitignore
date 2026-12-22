@@ -11,3 +11,4 @@ android/build/
 _original-backup/
 _backup-*/
 Thumbs.db
+!download/MonsterMatch.apk

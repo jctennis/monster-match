@@ -18,7 +18,7 @@ It's a plain web page with no build step and no outside services: open `index.ht
 ## Play it
 
 - **In a browser:** open `index.html`, or host the folder on any web server (GitHub Pages works).
-- **On Android:** install the APK from the Releases page. It runs offline and works on Android TV too.
+- **On Android:** [download MonsterMatch.apk](https://github.com/jctennis/monster-match/raw/main/download/MonsterMatch.apk) (version 1.4) and open it to install. Your phone may first ask you to allow installs from your browser or Files app. It runs offline and works on Android TV too.
 
 ## Building the Android app
 
