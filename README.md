@@ -2,6 +2,10 @@
 
 A match-3 puzzle game set in Frankenstein's lab. Swap monsters, break the glass, and take on a boss every five levels.
 
+### [▶ Play Monster Match in your browser](https://jctennis.github.io/monster-match/)
+
+Works on phones, tablets, computers and TVs: swipe or tap to swap, or use the arrow keys and Enter. Your progress is saved in your browser.
+
 <p align="center">
   <img src="screenshots/2-gameplay.jpg" width="24%" alt="A Bomb going off on a glass level">
   <img src="screenshots/3-boss-card.jpg" width="24%" alt="The Spider Queen boss introduction">
@@ -33,7 +37,7 @@ It's a plain web page with no build step and no outside services: open `index.ht
 
 ## Play it
 
-- **In a browser:** open `index.html`, or host the folder on any web server (GitHub Pages works).
+- **In a browser:** [play it here](https://jctennis.github.io/monster-match/), or open `index.html` from a copy of this folder.
 - **On Android:** [download MonsterMatch.apk](https://github.com/jctennis/monster-match/raw/main/download/MonsterMatch.apk) (version 1.8) and open it to install. Your phone may first ask you to allow installs from your browser or Files app. It runs offline and works on Android TV too.
 
 ## Building the Android app
