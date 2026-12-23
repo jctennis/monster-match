@@ -1,9 +1,11 @@
-# Makes a GitHub release with the Android app attached whenever a version tag (like v1.11) is pushed.
-# The release notes come from release-notes.md.
+# Makes a GitHub release with the Android app attached whenever a new APK (or new release notes) is pushed.
+# The version comes from android/AndroidManifest.xml and the notes from release-notes.md.
 name: Release
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['download/MonsterMatch.apk', 'release-notes.md', '.github/workflows/release.yml']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -14,7 +16,8 @@ jobs:
       - name: Publish the release with the APK
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
         run: |
-          gh release delete "$TAG" --yes 2>/dev/null || true
-          gh release create "$TAG" download/MonsterMatch.apk --title "Monster Match ${TAG#v}" --notes-file release-notes.md --latest
+          VER=$(grep -o 'versionName="[^"]*"' android/AndroidManifest.xml | cut -d'"' -f2)
+          TAG="v$VER"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" download/MonsterMatch.apk --target "$GITHUB_SHA" --title "Monster Match $VER" --notes-file release-notes.md --latest
