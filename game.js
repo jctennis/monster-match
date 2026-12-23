@@ -134,7 +134,7 @@ function loadSounds() {
   for (const n in pool) fetch(`audio/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => actx.decodeAudioData(b, ok, no))).then(b => { clips[n] = b; }).catch(() => {});
 }
 const pool = {};
-for (const n of ['swipe', 'match', 'plok', 'zap', 'win']) pool[n] = { i: 0, a: [0, 1, 2].map(() => { const a = new Audio(`audio/${n}.mp3`); a.preload = 'auto'; return a; }) };
+for (const n of ['swipe', 'match', 'plok', 'zap', 'win', 'bomb', 'bigboom', 'web', 'bite', 'ghost', 'heal', 'groan', 'hiss', 'stone', 'squelch', 'spit', 'key', 'hammer', 'shuffle', 'star', 'powerup', 'lose', 'roar']) pool[n] = { i: 0, a: [0, 1, 2].map(k => { const a = new Audio(`audio/${n}.mp3`); a.preload = k ? 'none' : 'auto'; return a; }) };
 function sfx(n, rate = 1) {
   if (!save.sfx || timeScale === 0) return;
   if (clips[n]) {
@@ -310,6 +310,7 @@ function startLevel(n) {
   if (started && info && timeScale) {
     if (info === INTRO.boosters) { save.sawBoost = true; store(); } else toldLevel = n;
     const g = gen; busy = true;
+    if (info.boss) sfx('roar');
     card(info, 'Start').then(() => { if (g === gen) { busy = false; armHint(); } });
     return;
   }
@@ -412,7 +413,7 @@ async function resolve(a, b) {
   if (a !== undefined && grid[a].special && grid[b].special) {
     const area = pairBlast(a, b), kinds = grid[a].special + grid[b].special;
     grid[a].special = grid[b].special = null; combo = 1;
-    quake(); sfx('zap'); bolts([b]);
+    quake(); sfx('bigboom'); bolts([b]);
     if (kinds.includes('row') || kinds.includes('col')) beams(b);
     total += await clear(area, [], 2); await fall();
   }
@@ -451,7 +452,7 @@ function dropKeys() {          // a key in the lowest cell of its column is coll
     n++; keysLeft--; grid[i] = null; sparks(i, '#ffe27a'); sparks(i, '#ffffff'); addScore(250);
     if (timeScale) t.el.animate([{ scale: 1 }, { scale: 1.7, offset: .4 }, { scale: 0, opacity: 0 }], { duration: 420, fill: 'forwards' }).onfinish = () => t.el.remove(); else t.el.remove();
   });
-  if (n) { sfx('win', 1.3); banner('KEY FOUND!'); buzz(40); }
+  if (n) { sfx('key'); banner('KEY FOUND!'); buzz(40); }
   return n;
 }
 function specialFor(g) {
@@ -485,7 +486,7 @@ async function clear(hit, born, mult) {
     const i = todo.pop(), t = grid[i];
     if (!t || !t.special) continue;
     const kind = t.special; t.special = null;
-    sfx('zap'); buzz(kind === 'bomb' ? 45 : 20); if (kind === 'bomb') { quake(); ring(i); } else beams(i, kind);
+    sfx(kind === 'bomb' ? 'bomb' : 'zap'); buzz(kind === 'bomb' ? 45 : 20); if (kind === 'bomb') { quake(); ring(i); } else beams(i, kind);
     for (const j of blast(i, kind)) if (!hit.has(j)) { hit.add(j); todo.push(j); }
   }
   let broke = false, n = 0, hurt = 0;
@@ -529,10 +530,10 @@ function addScore(n) { score += n; $('score').textContent = score.toLocaleString
 async function afterMove(counted = true) {
   if (cfg.boss && bossHp <= 0 && lives > 0) {
     lives--; bossHp = Math.round(cfg.hp * 0.3); sinceAttack = 0; furious = true; hudUpdate(); quake(); buzz([80, 60, 80]);
-    await wait(400); await card({ boss: cfg.boss, title: 'Nine lives!', lines: [`${cfg.boss.name} gets back up with ${bossHp} health, and she's furious.`, `She now attacks every ${attackEvery()} moves. Beat her once more!`] }, 'Keep fighting');
+    sfx('roar'); await wait(400); await card({ boss: cfg.boss, title: 'Nine lives!', lines: [`${cfg.boss.name} gets back up with ${bossHp} health, and she's furious.`, `She now attacks every ${attackEvery()} moves. Beat her once more!`] }, 'Keep fighting');
   }
   if (goalDone()) return win();
-  if (cfg.boss && !furious && bossHp <= cfg.hp * FURIOUS) { furious = true; hudUpdate(); quake(); await wait(400); await card({ boss: cfg.boss, title: `${cfg.boss.name} is furious!`, lines: [`Attacks now come every ${attackEvery()} moves and hit harder.`] }, 'Keep fighting'); }
+  if (cfg.boss && !furious && bossHp <= cfg.hp * FURIOUS) { furious = true; hudUpdate(); quake(); sfx('roar'); await wait(400); await card({ boss: cfg.boss, title: `${cfg.boss.name} is furious!`, lines: [`Attacks now come every ${attackEvery()} moves and hit harder.`] }, 'Keep fighting'); }
   if (counted && moves > 0) {
     if (cfg.boss && ++sinceAttack >= attackEvery()) { sinceAttack = 0; await bossAttack(); }
     if (cfg.goal === 'slime' && !slimeHit) await spreadSlime();
@@ -548,13 +549,14 @@ async function spreadSlime() {
     const j = neighbour(i, x, y); if (j >= 0 && grid[j] && !stuck(grid[j]) && grid[j].type !== KEY) edge.push(j);
   }
   if (!edge.length) return;
-  const t = grid[edge[rnd(edge.length)]]; setSlime(t, true); sfx('plok', .6);
+  const t = grid[edge[rnd(edge.length)]]; setSlime(t, true); sfx('squelch');
   if (timeScale) t.el.lastChild.animate([{ scale: 0 }, { scale: 1.25 }, { scale: 1 }], { duration: 320 });
   await wait(220);
 }
+const ATTACK_SOUND = { web: 'web', bite: 'bite', scramble: 'ghost', heal: 'heal', infect: 'groan', pounce: 'hiss', bury: 'stone', slime: 'spit' };
 async function bossAttack() {
   const b = cfg.boss, more = furious ? 1 : 0;
-  toast(`<b>${b.name}</b>${b.says}`, 2000); quake(); sfx('zap'); buzz([60, 40, 60]);
+  toast(`<b>${b.name}</b>${b.says}`, 2000); quake(); sfx(ATTACK_SOUND[b.attack] || 'zap'); buzz([60, 40, 60]);
   if (timeScale) $('boss-img').animate([{ scale: 1 }, { scale: 1.5 }, { scale: 1 }], { duration: 450 });
   await wait(500);
   const plain = plainOnes(), strike = list => { bossBolts(list); return list; };
@@ -586,7 +588,7 @@ async function scramble(cells) {
       t.el.firstChild.animate([{ rotate: '0deg', scale: 1 }, { rotate: '200deg', scale: 1.35, filter: 'drop-shadow(0 0 8px #c58bff)', offset: .5 }, { rotate: '360deg', scale: 1 }], { duration: 650, delay: k * step });
       setTimeout(() => { t.el.style.zIndex = ''; }, 700 + k * step);
     }); else to.forEach((j, k) => place(old[k], j));
-    sfx('swipe', .8); await wait(700 + cells.length * step); return;
+    sfx('shuffle'); await wait(700 + cells.length * step); return;
   }
   dealTypes(cells);              // very crowded board: change the monsters in place instead
   if (timeScale) cells.forEach(i => grid[i].el.firstChild.animate([{ scale: 1 }, { scale: 0, offset: .5 }, { scale: 1 }], { duration: 400 }));
@@ -599,7 +601,7 @@ async function reshuffle() {
 }
 async function shuffleTiles() {
   const all = mix(live());
-  for (let k = 0; k < Math.min(all.length, 18); k += 6) { sfx('zap'); bolts(all.slice(k, k + 3)); await wait(60); }
+  for (let k = 0; k < Math.min(all.length, 18); k += 6) { bolts(all.slice(k, k + 3)); await wait(60); }
   all.forEach(i => grid[i].chained && setChain(grid[i], false));
   // The monsters fly to new spots, like in the Grand Phantom fight. Keys and slimed monsters stay put.
   const movable = () => live().filter(i => grid[i].type !== KEY && !grid[i].slimed);
@@ -630,7 +632,7 @@ async function win() {
   endCard(true, stars, `Score <b>${score.toLocaleString()}</b>${record && old ? ' - new best!' : ''}<br>${moves} moves left: +${bonus.toLocaleString()} bonus`);
 }
 async function lose() {
-  over = true; clearHint(); disarm(); hudUpdate();
+  over = true; clearHint(); disarm(); hudUpdate(); sfx('lose');
   const near = { boss: () => `${cfg.boss.name} had ${bossHp} health left.`, glass: () => `Glass left to break: ${glass.reduce((a, b) => a + b, 0)}`,
     collect: () => 'Still to catch: ' + need.filter(q => q.n).map(q => `${q.n} <img class="mini" src="${face(q.type)}" alt="${TYPES[q.type]}">`).join(' '),
     key: () => `Keys still to find: ${keysLeft}`, slime: () => `Slime left to clean: ${slimes().length}` }[cfg.goal]();
@@ -640,6 +642,7 @@ async function lose() {
 function endCard(won, stars, text) {
   $('end-title').textContent = won ? (cfg.boss ? 'Boss defeated!' : `Level ${level} cleared!`) : 'Out of power!';
   $('stars').hidden = !won;
+  if (won) for (let n = 1; n <= stars; n++) setTimeout(() => sfx('star', [1, 1.12, 1.26][n - 1]), (n * .18 + .2) * 1000);
   $('stars').innerHTML = [1, 2, 3].map(n => `<i class="${n <= stars ? 'on' : ''}" style="animation-delay:${n * .18}s">★</i>`).join('');
   $('end-text').innerHTML = text;
   $('end-main').textContent = won ? `Level ${level + 1}` : 'Try again';
@@ -647,7 +650,7 @@ function endCard(won, stars, text) {
   $('end-again').hidden = !won;
   $('end-more').hidden = won || !canUse('moves');
   $('end-more').textContent = `Keep going: +5 moves (${price('moves')})`;
-  $('end-more').onclick = () => { if (!pay('moves')) return; hide('end'); moves += 5; over = false; busy = true; hudUpdate(); afterMove(false); };
+  $('end-more').onclick = () => { if (!pay('moves')) return; hide('end'); sfx('powerup'); moves += 5; over = false; busy = true; hudUpdate(); afterMove(false); };
   show('end', 'end-main');
 }
 
@@ -755,14 +758,14 @@ function useBooster(k) {       // first tap explains it, second tap uses it, so 
   }
   if (k === 'hammer') { disarm(); return armHint(); }
   if (!pay(k)) return; disarm();
-  if (k === 'moves') { moves += 5; hudUpdate(); banner('+5 MOVES'); sfx('win', 1.4); return armHint(); }
+  if (k === 'moves') { moves += 5; hudUpdate(); banner('+5 MOVES'); sfx('powerup'); return armHint(); }
   busy = true; hudUpdate();
   (async () => { await shuffleTiles(); await wait(150); await resolve(); await afterMove(false); })();
 }
 async function smash(i) {
   if (!grid[i] || grid[i].type === KEY) { if (grid[i]) shake(grid[i]); return; }
   if (!pay('hammer')) return;
-  disarm(); clearHint(); busy = true; quake(); buzz(50); ring(i);
+  disarm(); clearHint(); busy = true; sfx('hammer'); setTimeout(() => { quake(); buzz(50); ring(i); }, 170 * timeScale);
   const d = document.createElement('div'); d.className = 'smash'; d.innerHTML = $('b-hammer').querySelector('svg').outerHTML; board.appendChild(d);
   d.style.transform = at(Math.floor(i / W), i % W); await wait(230); d.remove();
   await clear(new Set([i]), [], 1); await fall(); await resolve(); await afterMove(false);

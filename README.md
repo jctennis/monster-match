@@ -34,11 +34,12 @@ It's a plain web page with no build step and no outside services: open `index.ht
 - Touch, mouse, keyboard and TV remote controls
 - Seasonal looks (snow in December, bats in October)
 - Four music tracks that rotate between levels, with its own boss-fight theme. Three of them are made with the small synthesizer in `tools/music` (run `python3 songs.py`; needs numpy, scipy and ffmpeg)
+- Its own sound effects for Bombs, keys, slime, boosters, stars and every boss attack, also made in `tools/music` (run `python3 sfx.py`)
 
 ## Play it
 
 - **In a browser:** [play it here](https://jctennis.github.io/monster-match/), or open `index.html` from a copy of this folder.
-- **On Android:** [download MonsterMatch.apk](https://github.com/jctennis/monster-match/raw/main/download/MonsterMatch.apk) (version 1.9) and open it to install. Your phone may first ask you to allow installs from your browser or Files app. It runs offline and works on Android TV too.
+- **On Android:** [download MonsterMatch.apk](https://github.com/jctennis/monster-match/raw/main/download/MonsterMatch.apk) (version 1.10) and open it to install. Your phone may first ask you to allow installs from your browser or Files app. It runs offline and works on Android TV too.
 
 ## Building the Android app
 
