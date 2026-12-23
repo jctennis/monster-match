@@ -573,38 +573,40 @@ async function bossAttack() {
 // The boss picks up monsters and throws them to new spots. Every spot gets a different
 // monster than before (most of them), and the result never leaves a ready-made match or a stuck board.
 async function scramble(cells) {
-  for (let n = 0; n < 400; n++) {
+  const step = Math.min(25, 600 / Math.max(1, cells.length));   // a whole board still takes about a second
+  for (let n = 0; n < 900; n++) {
     const to = mix([...cells]);
-    if (to.filter((j, k) => grid[j].type === grid[cells[k]].type).length > cells.length / 4) continue;   // most spots must change
+    if (n < 400 && to.filter((j, k) => grid[j].type === grid[cells[k]].type).length > cells.length / 4) continue;   // most spots must change (relaxed if that's hard)
     const old = cells.map(i => grid[i]);
     to.forEach((j, k) => { grid[j] = old[k]; });
     if (groups().length || !allMoves().length) { cells.forEach((i, k) => { grid[i] = old[k]; }); continue; }
     if (timeScale) to.forEach((j, k) => {
       const t = old[k], from = t.el.style.transform; t.el.style.transform = at(Math.floor(j / W), j % W); t.el.style.zIndex = 5;
-      t.el.animate([{ transform: from }, { transform: `${from} translateY(${-S * .6}px)`, offset: .25 }, { transform: t.el.style.transform }], { duration: 650, delay: k * 25, easing: 'ease-in-out' });
-      t.el.firstChild.animate([{ rotate: '0deg', scale: 1 }, { rotate: '200deg', scale: 1.35, filter: 'drop-shadow(0 0 8px #c58bff)', offset: .5 }, { rotate: '360deg', scale: 1 }], { duration: 650, delay: k * 25 });
-      setTimeout(() => { t.el.style.zIndex = ''; }, 700 + k * 25);
+      t.el.animate([{ transform: from }, { transform: `${from} translateY(${-S * .6}px)`, offset: .25 }, { transform: t.el.style.transform }], { duration: 650, delay: k * step, easing: 'ease-in-out' });
+      t.el.firstChild.animate([{ rotate: '0deg', scale: 1 }, { rotate: '200deg', scale: 1.35, filter: 'drop-shadow(0 0 8px #c58bff)', offset: .5 }, { rotate: '360deg', scale: 1 }], { duration: 650, delay: k * step });
+      setTimeout(() => { t.el.style.zIndex = ''; }, 700 + k * step);
     }); else to.forEach((j, k) => place(old[k], j));
-    sfx('swipe', .8); await wait(700 + cells.length * 25); return;
+    sfx('swipe', .8); await wait(700 + cells.length * step); return;
   }
   dealTypes(cells);              // very crowded board: change the monsters in place instead
   if (timeScale) cells.forEach(i => grid[i].el.firstChild.animate([{ scale: 1 }, { scale: 0, offset: .5 }, { scale: 1 }], { duration: 400 }));
   await wait(400);
 }
 async function reshuffle() {
-  toast('<b>No more matches!</b>Zapping board...', 1300); await wait(900);
+  toast('<b>No more matches!</b>Shuffling the board...', 1300); await wait(900);
   await shuffleTiles();
   await wait(200); if (groups().length) await resolve();
 }
 async function shuffleTiles() {
   const all = mix(live());
-  for (let k = 0; k < all.length; k += 6) { sfx('zap'); bolts(all.slice(k, k + 3)); await wait(60); }
+  for (let k = 0; k < Math.min(all.length, 18); k += 6) { sfx('zap'); bolts(all.slice(k, k + 3)); await wait(60); }
   all.forEach(i => grid[i].chained && setChain(grid[i], false));
-  const cells = all.filter(i => !grid[i].special && grid[i].type !== KEY);
-  dealTypes(cells);
-  while (!allMoves().length) {   // too much slime to move: wash some of it off
+  // The monsters fly to new spots, like in the Grand Phantom fight. Keys and slimed monsters stay put.
+  const movable = () => live().filter(i => grid[i].type !== KEY && !grid[i].slimed);
+  await scramble(movable());
+  for (let n = 0; n < 6 && !allMoves().length; n++) {   // too much slime to move: wash some of it off
     const s = mix(slimes()); s.slice(0, Math.ceil(s.length / 2)).forEach(i => setSlime(grid[i], false));
-    dealTypes(cells);
+    await scramble(movable());
   }
 }
 
