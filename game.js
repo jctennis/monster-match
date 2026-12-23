@@ -100,29 +100,91 @@ const wallet = () => Object.values(save.stars).reduce((a, b) => a + b, 0) - save
 
 /* ---------- vibration and seasons ---------- */
 function buzz(p) { if (save.vibe && started && timeScale && navigator.vibrate) navigator.vibrate(p); }
-function seasonNow() {         // add ?season=winter or ?season=halloween to the address to preview
-  const ask = new URLSearchParams(location.search).get('season'), d = new Date(), m = d.getMonth() + 1;
+// Holidays: each one has its own hat for the zombie, things drifting down the sky (or up, for hearts),
+// fireworks and the coloured lights along the top of the board.
+const HOLIDAYS = {
+  winter:       { hat: 'xmas',         lights: ['#ff3b4e', '#ffd23b', '#3bc6ff'] },
+  newyear:      { hat: 'newyear',      lights: ['#ffd23b', '#f2f2ff', '#ff4fd8'], drift: ['confetti', '#ffd23b', '#ff4fd8', '#3bc6ff', '#fff', '#7dff6a'], fireworks: ['#ffd23b', '#ff4fd8', '#3bc6ff', '#7dff6a'] },
+  valentine:    { hat: 'valentine',    lights: ['#ff4f7b', '#fff', '#ff9ab8'], drift: ['heart', '#ff4f7b', '#ff9ab8', '#e0123c', '#ffc2d6'], up: true },
+  stpatrick:    { hat: 'stpatrick',    lights: ['#3fbf4a', '#ffd23b', '#fff'], drift: ['clover', '#3fbf4a', '#7be06a', '#1f8f3a'] },
+  cinco:        { hat: 'cinco',        banner: ['#ff4fa0', '#3fbf4a', '#ff8a1c', '#3bc6ff', '#ffd23b', '#c64fff'], drift: ['confetti', '#ff4fa0', '#3fbf4a', '#ff8a1c', '#3bc6ff', '#ffd23b', '#fff'] },
+  july4:        { hat: 'july4',        lights: ['#ff3b4e', '#fff', '#3b7bff'], drift: ['star', '#ff3b4e', '#fff', '#5b8bff'], fireworks: ['#ff3b4e', '#fff', '#5b8bff'] },
+  thanksgiving: { hat: 'thanksgiving', lights: ['#e8731c', '#ffd23b', '#c8401a'], drift: ['leaf', '#e8731c', '#c8401a', '#e6b12a', '#a0521c'] },
+  halloween:    {},
+};
+function seasonNow() {         // add ?season=valentine (or any name in HOLIDAYS) to the address to preview
+  const ask = new URLSearchParams(location.search).get('season'), d = new Date(), m = d.getMonth() + 1, day = d.getDate();
   if (!save.season) return ''; if (ask) return ask;
-  return m === 12 || (m === 1 && d.getDate() <= 6) ? 'winter' : m === 10 ? 'halloween' : '';
+  const turkey = 22 + (11 - new Date(d.getFullYear(), 10, 1).getDay()) % 7;   // US Thanksgiving: 4th Thursday of November
+  if ((m === 12 && day >= 30) || (m === 1 && day <= 2)) return 'newyear';
+  if (m === 12 || (m === 1 && day <= 6)) return 'winter';
+  if (m === 2 && day >= 7 && day <= 14) return 'valentine';
+  if (m === 3 && day >= 11 && day <= 17) return 'stpatrick';
+  if (m === 5 && day <= 5) return 'cinco';
+  if ((m === 6 && day >= 28) || (m === 7 && day <= 4)) return 'july4';
+  if (m === 10) return 'halloween';
+  if (m === 11 && day >= turkey - 6 && day <= turkey + 1) return 'thanksgiving';
+  return '';
+}
+function sprite(x, kind, col, r) {        // one small decoration drawn at the origin
+  x.fillStyle = col; x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1.2; x.beginPath();
+  if (kind === 'confetti') { x.rect(-r * .45, -r, r * .9, r * 2); x.fill(); return; }
+  if (kind === 'heart') { x.moveTo(0, r * .9); x.bezierCurveTo(-r * 1.6, -r * .1, -r * .7, -r * 1.3, 0, -r * .45); x.bezierCurveTo(r * .7, -r * 1.3, r * 1.6, -r * .1, 0, r * .9); }
+  else if (kind === 'star') for (let i = 0; i < 10; i++) { const k = i % 2 ? r * .45 : r, a = i * Math.PI / 5; x.lineTo(k * Math.sin(a), -k * Math.cos(a)); }
+  else if (kind === 'clover') { for (const a of [0, 2.1, 4.2]) x.arc(Math.sin(a) * r * .55, -Math.cos(a) * r * .55, r * .5, 0, 7), x.moveTo(0, 0); x.fill(); x.stroke(); x.beginPath(); x.strokeStyle = col; x.lineWidth = r * .18; x.moveTo(0, 0); x.quadraticCurveTo(r * .2, r * .8, r * .5, r * 1.2); x.stroke(); return; }
+  else if (kind === 'leaf') { x.moveTo(0, -r); x.quadraticCurveTo(r * .9, -r * .2, 0, r); x.quadraticCurveTo(-r * .9, -r * .2, 0, -r); x.fill(); x.stroke(); x.beginPath(); x.moveTo(0, -r * .8); x.lineTo(0, r * 1.25); x.strokeStyle = 'rgba(80,30,0,.55)'; x.stroke(); return; }
+  x.closePath(); x.fill(); x.stroke();
 }
 let season = '';
 function dress() {
   season = seasonNow(); document.body.dataset.season = season;
-  const sky = $('sky'); sky.innerHTML = '';
+  const sky = $('sky'), hol = HOLIDAYS[season] || {}, lights = $('lights'); sky.innerHTML = '';
   if (season === 'winter') for (const [size, big, secs] of [[260, 3.6, 17], [200, 2.2, 26]]) {
     const c = document.createElement('canvas'), x = c.getContext('2d'), f = document.createElement('i'); c.width = c.height = size; x.fillStyle = '#fff';
     for (let k = 0; k < 9; k++) { x.globalAlpha = .45 + Math.random() * .5; x.beginPath(); x.arc(8 + Math.random() * (size - 16), 8 + Math.random() * (size - 16), big * (.5 + Math.random() * .6), 0, 7); x.fill(); }
     f.style.cssText = `background-image:url(${c.toDataURL()});--t:${size}px;animation-duration:${secs * size / 260}s`; sky.appendChild(f);
   }
+  if (hol.drift) for (const [size, big, secs, n] of [[300, 9, 19, 5], [220, 6, 28, 5]]) {     // two sheets at different speeds, like the snow
+    const c = document.createElement('canvas'), x = c.getContext('2d'), f = document.createElement('i'); c.width = c.height = size;
+    for (let k = 0; k < n; k++) {
+      const r = big * (.7 + Math.random() * .5), p = 14 + Math.random() * (size - 28);
+      x.save(); x.translate(p, (k + .5) * size / n); x.rotate((Math.random() - .5) * 1.6); x.globalAlpha = .7 + Math.random() * .3;
+      sprite(x, hol.drift[0], hol.drift[1 + Math.floor(Math.random() * (hol.drift.length - 1))], r); x.restore();
+    }
+    f.className = 'drift'; f.style.cssText = `background-image:url(${c.toDataURL()});--t:${size}px;animation-duration:${secs * size / 260}s${hol.up ? ';animation-direction:reverse' : ''}`; sky.appendChild(f);
+  }
+  if (hol.fireworks) [...hol.fireworks, ...hol.fireworks].forEach((col, i) => {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), f = document.createElement('b'); c.width = c.height = 120; x.fillStyle = col;
+    for (let k = 0; k < 18; k++) { const a = k * Math.PI / 9; for (const d of [22, 36, 48]) { x.globalAlpha = 1 - d / 90; x.shadowColor = col; x.shadowBlur = 6; x.beginPath(); x.arc(60 + Math.cos(a) * d, 60 + Math.sin(a) * d, 4.6 - d / 20, 0, 7); x.fill(); } }
+    const t = 3.5 + Math.random() * 2.5;
+    f.style.cssText = `background-image:url(${c.toDataURL()});left:${8 + (i * 37 + Math.random() * 12) % 84}%;top:${6 + Math.random() * 30}%;--z:${100 + Math.random() * 70}px;animation-duration:${t}s;animation-delay:${-Math.random() * t}s`; sky.appendChild(f);
+  });
   if (season === 'halloween') for (let i = 0; i < 5; i++) {
     const f = document.createElement('i'), t = 14 + Math.random() * 12;
     f.style.cssText = `top:${Math.random() * 75}%;--z:${22 + Math.random() * 30}px;--d:${(Math.random() - .5) * 200}px;animation-duration:${t}s;animation-delay:${-Math.random() * t}s`; sky.appendChild(f);
   }
+  // the string along the top of the board: twinkling lights, or papel picado flags for Cinco de Mayo
+  lights.className = ''; lights.style.cssText = '';
+  if (hol.lights) {
+    lights.className = 'on';
+    lights.style.backgroundImage = hol.lights.map((c, i) => `radial-gradient(circle at ${12 + 24 * i}px 6px,#fff 0 1.5px,${c} 2px 4.5px,${c}55 5px,transparent 8px)`).join(',');
+  } else if (hol.banner) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), w = 26, k = hol.banner.length; c.width = w * k; c.height = 22;
+    x.strokeStyle = '#2a1a10'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, 2); x.lineTo(c.width, 2); x.stroke();
+    hol.banner.forEach((col, i) => {
+      const L = i * w + 3, R = L + w - 6; x.fillStyle = col; x.beginPath(); x.moveTo(L, 2); x.lineTo(R, 2); x.lineTo(R, 16);
+      for (let q = 4; q >= 0; q--) x.lineTo(L + (R - L) * q / 4 + (q % 2 ? 0 : 0), q % 2 ? 19 : 16);
+      x.closePath(); x.fill(); x.fillStyle = 'rgba(255,255,255,.75)';
+      for (const [dx, dy] of [[.3, 7], [.7, 7], [.5, 11]]) { x.beginPath(); x.arc(L + (R - L) * dx, dy, 1.6, 0, 7); x.fill(); }
+    });
+    lights.className = 'on flags'; lights.style.backgroundImage = `url(${c.toDataURL()})`; lights.style.backgroundSize = `${c.width}px 22px`;
+  }
   grid.forEach(t => t && (t.el.firstChild.style.backgroundImage = `url(${face(t.type)})`));
   if (cfg && cfg.boss) $('boss-img').src = bossFace(cfg.boss);
 }
-const face = type => `img/${type === KEY ? 'key' : type === 0 && season === 'winter' ? 'zombie-xmas' : TYPES[type]}.webp`;
-const bossFace = b => `img/${b.img}-boss${b.img === 'zombie' && season === 'winter' ? '-xmas' : ''}.webp`;
+const hatOn = () => (HOLIDAYS[season] || {}).hat;
+const face = type => `img/${type === KEY ? 'key' : type === 0 && hatOn() ? 'zombie-' + hatOn() : TYPES[type]}.webp`;
+const bossFace = b => `img/${b.img}-boss${b.img === 'zombie' && hatOn() ? '-' + hatOn() : ''}.webp`;
 
 /* ---------- sound ---------- */
 const music = new Audio(); music.loop = true; music.volume = 0.5; music.preload = 'none';
@@ -864,7 +926,7 @@ const SPK = '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/>';
 function labels() {
   $('t-music').textContent = 'Music: ' + (save.music ? 'on' : 'off'); $('t-sfx').textContent = 'Sounds: ' + (save.sfx ? 'on' : 'off');
   $('t-vibe').textContent = 'Vibrate: ' + (save.vibe ? 'on' : 'off'); $('t-vibe').hidden = !navigator.vibrate;
-  $('t-season').textContent = 'Seasons: ' + (save.season ? 'on' : 'off');
+  $('t-season').textContent = 'Holidays: ' + (save.season ? 'on' : 'off');
   const on = save.music || save.sfx;
   $('mute').innerHTML = `<svg viewBox="0 0 24 24">${SPK}${on ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="m16 9 5 6M21 9l-5 6"/>'}</svg>`;
   $('mute').setAttribute('aria-label', on ? 'Mute' : 'Unmute');

@@ -100,10 +100,12 @@ body{
 .lite #sky{display:none}.lite #lights,.lite .coil i::after{animation:none}
 [data-season=halloween] #sky i{position:absolute;left:-70px;width:var(--z);height:var(--z);background:url(img/bat.webp) center/contain no-repeat;animation:fly linear infinite}
 @keyframes fly{50%{transform:translate(55vw,var(--d)) rotate(10deg)}to{transform:translate(115vw,0)}}
-#lights{display:none;position:absolute;z-index:4;left:4px;right:4px;top:-3px;height:12px;pointer-events:none;
-  background:radial-gradient(circle at 12px 6px,#fff 0 1.500px,#ff3b4e 2px 4.500px,#ff3b4e55 5px,transparent 8px),radial-gradient(circle at 36px 6px,#fff 0 1.500px,#ffd23b 2px 4.500px,#ffd23b55 5px,transparent 8px),radial-gradient(circle at 60px 6px,#fff 0 1.500px,#3bc6ff 2px 4.500px,#3bc6ff55 5px,transparent 8px);
-  background-size:72px 12px;animation:twinkle 1.6s infinite alternate}
-[data-season=winter] #field:not(.shaped) #lights{display:block}
+#lights{display:none;position:absolute;z-index:4;left:4px;right:4px;top:-3px;height:12px;pointer-events:none;background-size:72px 12px;animation:twinkle 1.6s infinite alternate}
+#field:not(.shaped) #lights.on{display:block}
+#lights.flags{height:22px;top:-4px;animation:none;background-repeat:repeat-x}
+#sky i.drift{position:absolute;left:0;right:0;bottom:0;top:calc(-1*var(--t));will-change:transform;animation:snow linear infinite}
+#sky b{position:absolute;width:var(--z);height:var(--z);margin:calc(-.5*var(--z));background:center/contain no-repeat;opacity:0;animation:burst ease-out infinite}
+@keyframes burst{0%{transform:scale(.15);opacity:0}6%{opacity:1}38%{transform:scale(1);opacity:.85}55%,100%{transform:scale(1.08);opacity:0}}
 @keyframes twinkle{from{opacity:.6}to{opacity:1}}
 /* special monsters */
 .sp::after{content:"";position:absolute;inset:0;pointer-events:none}

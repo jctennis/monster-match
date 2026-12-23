@@ -32,7 +32,7 @@ It's a plain web page with no build step and no outside services: open `index.ht
 - Eight bosses, each with its own attack
 - Saved progress, 1–3 stars per level, and a How to play guide
 - Touch, mouse, keyboard and TV remote controls
-- Seasonal looks (snow in December, bats in October)
+- Holiday looks, with a hat for the zombie: New Year's, Valentine's Day, St. Patrick's Day, Cinco de Mayo, Independence Day, Halloween, Thanksgiving and Christmas (add `?season=valentine` and so on to the address to preview one)
 - Four music tracks that rotate between levels, with its own boss-fight theme. Three of them are made with the small synthesizer in `tools/music` (run `python3 songs.py`; needs numpy, scipy and ffmpeg)
 - Its own sound effects for Bombs, keys, slime, boosters, stars and every boss attack, also made in `tools/music` (run `python3 sfx.py`)
 
