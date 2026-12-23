@@ -39,7 +39,7 @@ It's a plain web page with no build step and no outside services: open `index.ht
 ## Play it
 
 - **In a browser:** [play it here](https://jctennis.github.io/monster-match/), or open `index.html` from a copy of this folder.
-- **On Android:** [download MonsterMatch.apk](https://github.com/jctennis/monster-match/raw/main/download/MonsterMatch.apk) (version 1.10) and open it to install. Your phone may first ask you to allow installs from your browser or Files app. It runs offline and works on Android TV too.
+- **On Android:** [download MonsterMatch.apk](https://github.com/jctennis/monster-match/releases/latest/download/MonsterMatch.apk) (the latest version; see [all releases](https://github.com/jctennis/monster-match/releases)) and open it to install. Your phone may first ask you to allow installs from your browser or Files app. It runs offline and works on Android TV too.
 
 ## Building the Android app
 
